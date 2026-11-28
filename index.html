@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtual Lab Termokimia: Jenis-Jenis Sistem</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0a192f',
+              800: '#112240',
+              700: '#1d3557',
+            },
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #1e293b;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      height: 360px;
+    }
+    @media (min-width: 768px) {
+      .canvas-container {
+        height: 410px;
+      }
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 0.75rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-navy-900">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-navy-900 via-navy-800 to-navy-700 text-white shadow-lg border-b-4 border-gold-500">
+    <div class="max-w-5xl mx-auto px-4 py-5 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3 text-center sm:text-left">
+        <!-- Icon Tabung Reaksi SVG -->
+        <div class="bg-gold-500/20 border border-gold-400/40 p-2.5 rounded-xl shrink-0 hidden sm:flex items-center justify-center">
+          <svg class="w-8 h-8 text-gold-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v5.5a3.5 3.5 0 01-.8 2.2l-3.4 4.1A3 3 0 008.1 19h7.8a3 3 0 002.3-4.2l-3.4-4.1a3.5 3.5 0 01-.8-2.2V3" />
+          </svg>
+        </div>
+        <div>
+          <span class="inline-block text-xs font-semibold uppercase tracking-wider text-gold-400 bg-navy-900/70 px-2.5 py-0.5 rounded-full mb-1 border border-gold-500/30">
+            Kimia Kelas XI • Fase F • Pertemuan 1
+          </span>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+            Virtual Lab Termokimia: Jenis-Jenis Sistem
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+            Visualisasi Pertukaran Materi &amp; Energi antara Sistem dan Lingkungan
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs bg-white/10 px-3 py-1.5 rounded-xl border border-white/15 shrink-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="font-medium text-slate-100">Simulasi Aktif</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:px-6 space-y-6">
+
+    <!-- Petunjuk Singkat -->
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-start gap-3">
+      <div class="bg-amber-100 text-amber-700 p-2 rounded-xl shrink-0 mt-0.5">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        <strong class="text-navy-900">Petunjuk Eksplorasi:</strong> Pilih salah satu mode wadah di bawah ini untuk mengamati pergerakan <span class="text-sky-600 font-semibold">partikel uap air (materi)</span>, <span class="text-rose-600 font-semibold">gelombang kalor (energi)</span>, serta perubahan suhu pada termometer. Gunakan hasil pengamatanmu untuk mengisi aktivitas pada LAM!
+      </div>
+    </div>
+
+    <!-- Grid Utama: Canvas Simulasi + Panel Indikator -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+      <!-- Kolom Kiri (7 kolom): Kontrol + Canvas Visual -->
+      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col justify-between space-y-4">
+        
+        <!-- 3 Tombol Mode Wadah -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+            Pilih Perlakuan Wadah (Sistem):
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="mode-buttons">
+            <button
+              type="button"
+              data-mode="open"
+              onclick="setSystemMode('open')"
+              class="mode-btn active-btn flex items-center justify-center gap-2 px-3 py-3 rounded-xl font-semibold text-xs sm:text-sm transition-all duration-200 border-2 border-navy-800 bg-navy-800 text-white shadow-md"
+            >
+              <span>☕</span>
+              <span>Buka Tutup Cangkir</span>
+            </button>
+            <button
+              type="button"
+              data-mode="closed"
+              onclick="setSystemMode('closed')"
+              class="mode-btn flex items-center justify-center gap-2 px-3 py-3 rounded-xl font-semibold text-xs sm:text-sm transition-all duration-200 border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-navy-700 hover:bg-slate-100"
+            >
+              <span>🫖</span>
+              <span>Tutup Cangkir</span>
+            </button>
+            <button
+              type="button"
+              data-mode="isolated"
+              onclick="setSystemMode('isolated')"
+              class="mode-btn flex items-center justify-center gap-2 px-3 py-3 rounded-xl font-semibold text-xs sm:text-sm transition-all duration-200 border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-navy-700 hover:bg-slate-100"
+            >
+              <span>🧴</span>
+              <span>Masukkan ke Termos</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Area Simulasi Visual Canvas -->
+        <div class="canvas-container bg-slate-900 rounded-xl overflow-hidden border border-slate-300 shadow-inner">
+          <canvas id="labCanvas"></canvas>
+        </div>
+
+        <!-- Legenda Visual & Tombol Reset Suhu -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-100 text-xs">
+          <div class="flex flex-wrap items-center gap-4">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-sky-400 inline-block shadow-sm"></span>
+              <span class="text-slate-600 font-medium">Uap Air (Materi)</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-4 h-1.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-500 inline-block"></span>
+              <span class="text-slate-600 font-medium">Gelombang Kalor (Energi)</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-sm border border-dashed border-amber-400 inline-block"></span>
+              <span class="text-slate-600 font-medium">Batas Sistem</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="resetTemperature()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-300 font-semibold transition"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Panaskan Ulang (80°C)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan (5 kolom): Panel Indikator & Penjelasan Real-Time -->
+      <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col justify-between space-y-4">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base sm:text-lg font-bold text-navy-900">Panel Pengamatan Real-Time</h2>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-navy-900 text-gold-400">
+              Data Langsung
+            </span>
+          </div>
+
+          <!-- Kartu Klasifikasi Sistem -->
+          <div id="card-classification" class="p-4 rounded-xl bg-gradient-to-br from-navy-900 to-navy-800 text-white border-l-4 border-gold-500 shadow-sm">
+            <div class="text-xs uppercase tracking-wider text-gold-400 font-semibold">Klasifikasi Jenis Sistem</div>
+            <div id="info-system-type" class="text-xl sm:text-2xl font-extrabold mt-0.5 text-white">
+              Sistem Terbuka
+            </div>
+            <p id="info-system-tagline" class="text-xs text-slate-300 mt-1">
+              Terjadi pertukaran materi dan energi dengan lingkungan.
+            </p>
+          </div>
+
+          <!-- Indikator Status Materi & Energi -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs text-slate-500 font-medium">Pertukaran Materi</div>
+              <div id="info-matter" class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-800">
+                <span>✓</span> Ada (Uap Keluar)
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs text-slate-500 font-medium">Pertukaran Energi</div>
+              <div id="info-energy" class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-800">
+                <span>✓</span> Ada (Kalor Keluar)
+              </div>
+            </div>
+          </div>
+
+          <!-- Identifikasi Sistem vs Lingkungan -->
+          <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2 text-xs sm:text-sm">
+            <div class="font-bold text-navy-900 flex items-center gap-1.5">
+              <span>🔬</span> Batas Pengamatan Termokimia:
+            </div>
+            <ul class="space-y-1.5 text-slate-700">
+              <li>
+                <strong class="text-navy-800">Sistem (Pusat Perhatian):</strong> Air/teh panas di dalam wadah.
+              </li>
+              <li>
+                <strong class="text-navy-800">Lingkungan (Di Luar Sistem):</strong> <span id="info-surroundings">Dinding cangkir, meja laboratorium, dan udara di sekitar cangkir.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Penjelasan Konsep -->
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <div class="font-bold text-navy-900 mb-1">Penjelasan Konsep:</div>
+            <p id="info-explanation">
+              Ketika air panas dibiarkan dalam cangkir tanpa penutup, sebagian air menguap dan keluar ke udara (pertukaran materi). Selain itu, kalor dari air berpindah ke udara sekitar sehingga suhu air turun menuju suhu ruang (pertukaran energi).
+            </p>
+          </div>
+        </div>
+
+        <!-- Status Suhu Ringkas -->
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>Suhu Ruang Lingkungan: <strong class="text-slate-700">27.0°C</strong></span>
+          <span>Suhu Sistem Saat Ini: <strong id="text-temp-badge" class="text-rose-600 font-bold">80.0°C</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bagian Mini Kuis / Uji Pemahaman -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-gold-600">Cek Pemahaman Mandiri</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-navy-900">Mini Kuis: Sistem, Lingkungan &amp; Jenis Sistem</h2>
+        </div>
+        <div id="quiz-score-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-navy-900 text-white text-xs sm:text-sm font-semibold">
+          <span>Skor Terjawab:</span>
+          <span id="quiz-score-text" class="text-gold-400 font-bold">0 / 3 Benar</span>
+        </div>
+      </div>
+
+      <div id="quiz-container" class="space-y-5">
+        <!-- Soal kuis dirender via JavaScript -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-navy-900 text-slate-400 text-xs py-4 px-4 text-center mt-8 border-t border-navy-800">
+    <p>Media Pembelajaran Interaktif Kimia Kelas XI • Pendekatan <em>Assessment for Learning</em> (AfL)</p>
+  </footer>
+
+  <!-- Script Simulasi & Kuis -->
+  <script>
+    // ==========================================
+    // 1. DATA KONFIGURASI MODE SISTEM
+    // ==========================================
+    const systemConfigs = {
+      open: {
+        type: "Sistem Terbuka",
+        tagline: "Dapat mempertukarkan materi dan energi dengan lingkungan.",
+        matterText: "✓ Ada (Uap Keluar)",
+        matterBadgeClass: "bg-emerald-100 text-emerald-800",
+        energyText: "✓ Ada (Kalor Keluar)",
+        energyBadgeClass: "bg-emerald-100 text-emerald-800",
+        surroundings: "Dinding cangkir, meja laboratorium, dan udara di sekitar cangkir.",
+        explanation: "Ketika air panas dibiarkan dalam cangkir tanpa penutup, sebagian air menguap dan keluar ke udara (pertukaran materi). Selain itu, kalor dari air berpindah ke udara sekitar sehingga suhu air perlahan turun menuju suhu ruang (pertukaran energi)."
+      },
+      closed: {
+        type: "Sistem Tertutup",
+        tagline: "Hanya mempertukarkan energi, tidak mempertukarkan materi.",
+        matterText: "✕ Tidak Ada (Tertahan)",
+        matterBadgeClass: "bg-rose-100 text-rose-800",
+        energyText: "✓ Ada (Kalor Keluar)",
+        energyBadgeClass: "bg-emerald-100 text-emerald-800",
+        surroundings: "Dinding & tutup cangkir, meja laboratorium, serta udara sekitar.",
+        explanation: "Penutup cangkir menahan uap air sehingga tidak ada zat/materi yang keluar maupun masuk. Namun, kalor masih dapat berpindah dari air panas ke udara sekitar melalui dinding cangkir sehingga suhu air tetap menurun."
+      },
+      isolated: {
+        type: "Sistem Terisolasi",
+        tagline: "Tidak dapat mempertukarkan materi maupun energi dengan lingkungan.",
+        matterText: "✕ Tidak Ada (Tertahan)",
+        matterBadgeClass: "bg-rose-100 text-rose-800",
+        energyText: "✕ Tidak Ada (Terisolasi)",
+        energyBadgeClass: "bg-rose-100 text-rose-800",
+        surroundings: "Lapisan luar termos, meja laboratorium, dan udara ruangan.",
+        explanation: "Termos memiliki tutup rapat yang mencegah keluarnya uap air (tidak ada pertukaran materi) serta dinding berlapis ruang hampa yang menghambat perpindahan kalor (tidak ada pertukaran energi). Akibatnya, suhu air tetap konstan di 80°C."
+      }
+    };
+
+    // ==========================================
+    // 2. STATE SIMULASI
+    // ==========================================
+    let currentMode = 'open'; // 'open' | 'closed' | 'isolated'
+    let temperature = 80.0;
+    const roomTemp = 27.0;
+    let vaporParticles = [];
+    let heatWaves = [];
+    let frameCount = 0;
+
+    const canvas = document.getElementById('labCanvas');
+    const ctx = canvas.getContext('2d');
+    let canvasWidth = 0;
+    let canvasHeight = 0;
+
+    // Responsif Canvas Resize
+    function resizeCanvas() {
+      const container = canvas.parentElement;
+      const dpr = window.devicePixelRatio || 1;
+      canvasWidth = container.clientWidth;
+      canvasHeight = container.clientHeight;
+      canvas.width = canvasWidth * dpr;
+      canvas.height = canvasHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initParticles();
+    });
+
+    // ==========================================
+    // 3. INISIALISASI PARTIKEL UAP & GELOMBANG PANAS
+    // ==========================================
+    function getVesselGeometry() {
+      const centerX = canvasWidth * 0.44;
+      const tableY = canvasHeight * 0.84;
+      const vesselW = Math.min(150, canvasWidth * 0.30);
+      const vesselH = Math.min(165, canvasHeight * 0.46);
+      const vesselTop = tableY - vesselH;
+      const vesselLeft = centerX - vesselW / 2;
+      const vesselRight = centerX + vesselW / 2;
+      const liquidTop = vesselTop + vesselH * 0.38;
+
+      return {
+        centerX,
+        tableY,
+        vesselW,
+        vesselH,
+        vesselTop,
+        vesselLeft,
+        vesselRight,
+        liquidTop
+      };
+    }
+
+    function initParticles() {
+      const g = getVesselGeometry();
+      vaporParticles = [];
+      for (let i = 0; i < 22; i++) {
+        vaporParticles.push({
+          x: g.vesselLeft + 18 + Math.random() * (g.vesselW - 36),
+          y: g.liquidTop - Math.random() * (g.liquidTop - g.vesselTop - 10),
+          vx: (Math.random() - 0.5) * 0.7,
+          vy: -0.6 - Math.random() * 0.8,
+          r: 3.5 + Math.random() * 2.5,
+          alpha: 0.5 + Math.random() * 0.5
+        });
+      }
+
+      heatWaves = [];
+      for (let i = 0; i < 10; i++) {
+        const side = i % 2 === 0 ? -1 : 1; // -1 kiri, 1 kanan
+        heatWaves.push({
+          side: side,
+          offset: Math.random() * 55,
+          yRatio: 0.45 + Math.random() * 0.48,
+          speed: 0.55 + Math.random() * 0.35
+        });
+      }
+    }
+
+    // ==========================================
+    // 4. UPDATE & RENDER ANIMASI CANVAS
+    // ==========================================
+    function updateSimulation() {
+      frameCount++;
+      const g = getVesselGeometry();
+
+      // Update Suhu Termometer
+      if (currentMode === 'open') {
+        if (temperature > roomTemp) {
+          temperature = Math.max(roomTemp, temperature - 0.035);
+        }
+      } else if (currentMode === 'closed') {
+        if (temperature > roomTemp) {
+          temperature = Math.max(roomTemp, temperature - 0.018);
+        }
+      } else if (currentMode === 'isolated') {
+        // Suhu konstan di 80°C (atau tetap pada suhu saat dimasukkan ke termos)
+      }
+
+      if (frameCount % 6 === 0) {
+        document.getElementById('text-temp-badge').textContent = temperature.toFixed(1) + '°C';
+      }
+
+      // Update Partikel Uap Air (Materi)
+      const lidBottom = g.vesselTop + 6;
+      vaporParticles.forEach(p => {
+        p.x += p.vx + Math.sin(frameCount * 0.05 + p.y * 0.05) * 0.25;
+        p.y += p.vy;
+
+        // Pantulan dinding samping dalam wadah
+        if (p.x < g.vesselLeft + 14) {
+          p.x = g.vesselLeft + 14;
+          p.vx = Math.abs(p.vx);
+        }
+        if (p.x > g.vesselRight - 14) {
+          p.x = g.vesselRight - 14;
+          p.vx = -Math.abs(p.vx);
+        }
+
+        if (currentMode === 'open') {
+          // Bebas keluar ke udara lingkungan
+          if (p.y < g.vesselTop - 75) {
+            p.y = g.liquidTop - 4;
+            p.x = g.vesselLeft + 18 + Math.random() * (g.vesselW - 36);
+            p.vy = -0.6 - Math.random() * 0.8;
+            p.alpha = 0.85;
+          } else if (p.y < g.vesselTop) {
+            p.alpha = Math.max(0.15, p.alpha - 0.008);
+          }
+        } else {
+          // Tertutup atau Terisolasi: memantul di tutup wadah
+          if (p.y <= lidBottom + p.r) {
+            p.y = lidBottom + p.r;
+            p.vy = Math.abs(p.vy) * 0.85; // memantul ke bawah
+          }
+          // Jika kembali menyentuh permukaan cairan, naik lagi sebagai siklus uap-kondensasi
+          if (p.y >= g.liquidTop - p.r && p.vy > 0) {
+            p.y = g.liquidTop - p.r;
+            p.vy = -0.6 - Math.random() * 0.7;
+          }
+        }
+      });
+
+      // Update Gelombang Panas (Energi)
+      heatWaves.forEach(w => {
+        w.offset += w.speed;
+        if (currentMode === 'isolated') {
+          // Tertahan & memantul di dinding vakum termos (maks offset kecil)
+          if (w.offset > 14) {
+            w.offset = 0;
+          }
+        } else {
+          // Menembus dinding keluar ke lingkungan
+          if (w.offset > 65) {
+            w.offset = 0;
+          }
+        }
+      });
+    }
+
+    function drawLabScene() {
+      const g = getVesselGeometry();
+      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+      // 1. Latar Belakang Ruang Laboratorium (Lingkungan)
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, canvasHeight);
+      bgGrad.addColorStop(0, '#0f172a');
+      bgGrad.addColorStop(0.84, '#1e293b');
+      bgGrad.addColorStop(0.84, '#334155');
+      bgGrad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+      // Label Lingkungan di sudut kiri atas
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.fillText('LINGKUNGAN (Udara Ruangan & Meja Lab)', 14, 22);
+
+      // Meja Laboratorium
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(0, g.tableY, canvasWidth, 8);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, g.tableY + 8, canvasWidth, canvasHeight - g.tableY - 8);
+
+      // 2. Gambar Gagang Cangkir / Termos (Sisi Kanan)
+      ctx.strokeStyle = currentMode === 'isolated' ? '#94a3b8' : '#cbd5e1';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(g.vesselRight, g.vesselTop + g.vesselH * 0.52, 24, -Math.PI / 2.2, Math.PI / 2.2);
+      ctx.stroke();
+
+      // 3. Jika Termos (Sistem Terisolasi), gambar dinding vakum luar
+      if (currentMode === 'isolated') {
+        ctx.fillStyle = '#334155';
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2.5;
+        roundRect(ctx, g.vesselLeft - 14, g.vesselTop - 4, g.vesselW + 28, g.vesselH + 4, 14, true, true);
+
+        // Label Lapisan Vakum
+        ctx.save();
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '700 9px Inter, sans-serif';
+        ctx.translate(g.vesselLeft - 5, g.vesselTop + g.vesselH * 0.72);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('ISOLATOR VAKUM', 0, 0);
+        ctx.restore();
+      }
+
+      // 4. Badan Wadah Dalam
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2.5;
+      roundRect(ctx, g.vesselLeft, g.vesselTop, g.vesselW, g.vesselH, 10, true, true);
+
+      // 5. Cairan Panas di Dalam Wadah (Sistem)
+      const liqGrad = ctx.createLinearGradient(0, g.liquidTop, 0, g.tableY);
+      if (temperature > 60) {
+        liqGrad.addColorStop(0, '#f97316');
+        liqGrad.addColorStop(1, '#c2410c');
+      } else if (temperature > 40) {
+        liqGrad.addColorStop(0, '#fb923c');
+        liqGrad.addColorStop(1, '#ea580c');
+      } else {
+        liqGrad.addColorStop(0, '#fdba74');
+        liqGrad.addColorStop(1, '#d97706');
+      }
+      ctx.fillStyle = liqGrad;
+      roundRect(ctx, g.vesselLeft + 2, g.liquidTop, g.vesselW - 4, g.tableY - g.liquidTop - 2, 8, true, false);
+
+      // Label SISTEM di dalam cairan
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 12px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SISTEM', g.centerX, g.liquidTop + (g.tableY - g.liquidTop) * 0.52);
+      ctx.font = '500 10px Inter, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.fillText('(Air/Teh Panas)', g.centerX, g.liquidTop + (g.tableY - g.liquidTop) * 0.52 + 14);
+      ctx.textAlign = 'left';
+
+      // 6. Garis Putus-putus Batas Sistem
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(g.vesselLeft - 3, g.vesselTop - 3, g.vesselW + 6, g.vesselH + 6);
+      ctx.restore();
+
+      // 7. Penutup Wadah (Jika Closed atau Isolated)
+      if (currentMode === 'closed') {
+        ctx.fillStyle = '#cbd5e1';
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2;
+        roundRect(ctx, g.vesselLeft - 6, g.vesselTop - 10, g.vesselW + 12, 12, 5, true, true);
+        // Pegangan tutup
+        roundRect(ctx, g.centerX - 14, g.vesselTop - 18, 28, 8, 4, true, true);
+      } else if (currentMode === 'isolated') {
+        ctx.fillStyle = '#fbbf24';
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 2;
+        roundRect(ctx, g.vesselLeft - 16, g.vesselTop - 16, g.vesselW + 32, 16, 6, true, true);
+      }
+
+      // 8. Gambar Partikel Uap Air (Materi)
+      vaporParticles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(56, 189, 248, ${p.alpha})`;
+        ctx.fill();
+        ctx.strokeStyle = `rgba(224, 242, 254, ${p.alpha})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+
+      // 9. Gambar Gelombang/Panah Kalor (Energi)
+      heatWaves.forEach(w => {
+        const yPos = g.vesselTop + g.vesselH * w.yRatio;
+        const baseWallX = w.side === -1 ? g.vesselLeft : g.vesselRight;
+
+        if (currentMode === 'isolated') {
+          // Panah kalor memantul balik di dinding dalam termos
+          const bounceX = baseWallX + w.side * (w.offset < 7 ? w.offset : 14 - w.offset);
+          const dir = w.offset < 7 ? w.side : -w.side;
+          drawHeatArrow(bounceX - dir * 10, yPos, dir, 14, '#fb7185', 0.9);
+        } else {
+          // Panah kalor menembus dinding keluar ke lingkungan
+          const startX = baseWallX + w.side * w.offset;
+          const alpha = Math.max(0.15, 1 - w.offset / 65);
+          drawHeatArrow(startX, yPos, w.side, 22, '#f43f5e', alpha);
+        }
+      });
+
+      // 10. Gambar Termometer Digital di Sisi Kanan Canvas
+      drawThermometer();
+    }
+
+    function drawHeatArrow(x, y, dir, len, color, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.5;
+
+      // Gelombang kecil
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + dir * (len * 0.35), y - 4, x + dir * (len * 0.65), y);
+      ctx.lineTo(x + dir * len, y);
+      ctx.stroke();
+
+      // Kepala panah
+      ctx.beginPath();
+      ctx.moveTo(x + dir * (len + 5), y);
+      ctx.lineTo(x + dir * (len - 2), y - 4);
+      ctx.lineTo(x + dir * (len - 2), y + 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawThermometer() {
+      const tx = canvasWidth - 56;
+      const ty = 48;
+      const th = canvasHeight * 0.56;
+      const tw = 16;
+
+      // Kotak Latar Termometer
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, tx - 26, ty - 14, 68, th + 62, 12, true, true);
+
+      // Tabung Kaca Termometer
+      ctx.fillStyle = '#334155';
+      roundRect(ctx, tx, ty, tw, th, 8, true, false);
+
+      // Isi Raksa Merah sesuai suhu (20°C - 90°C)
+      const ratio = Math.min(1, Math.max(0.1, (temperature - 20) / 70));
+      const fillH = th * ratio;
+      ctx.fillStyle = '#ef4444';
+      roundRect(ctx, tx + 3, ty + th - fillH, tw - 6, fillH, 5, true, false);
+
+      // Bola Bawah Termometer
+      ctx.beginPath();
+      ctx.arc(tx + tw / 2, ty + th + 6, 13, 0, Math.PI * 2);
+      ctx.fillStyle = '#ef4444';
+      ctx.fill();
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Angka Suhu Digital
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '800 12px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(temperature.toFixed(1) + '°C', tx + tw / 2, ty + th + 35);
+      ctx.textAlign = 'left';
+    }
+
+    function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    function animateLoop() {
+      updateSimulation();
+      drawLabScene();
+      requestAnimationFrame(animateLoop);
+    }
+
+    // ==========================================
+    // 5. KONTROL INTERAKSI TOMBOL MODE
+    // ==========================================
+    function setSystemMode(mode) {
+      currentMode = mode;
+      const cfg = systemConfigs[mode];
+
+      // Update Tampilan Tombol Aktif
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        if (btn.dataset.mode === mode) {
+          btn.className = 'mode-btn active-btn flex items-center justify-center gap-2 px-3 py-3 rounded-xl font-semibold text-xs sm:text-sm transition-all duration-200 border-2 border-navy-800 bg-navy-800 text-white shadow-md';
+        } else {
+          btn.className = 'mode-btn flex items-center justify-center gap-2 px-3 py-3 rounded-xl font-semibold text-xs sm:text-sm transition-all duration-200 border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-navy-700 hover:bg-slate-100';
+        }
+      });
+
+      // Update Panel Indikator Real-Time
+      document.getElementById('info-system-type').textContent = cfg.type;
+      document.getElementById('info-system-tagline').textContent = cfg.tagline;
+
+      const matterEl = document.getElementById('info-matter');
+      matterEl.textContent = cfg.matterText;
+      matterEl.className = `mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs sm:text-sm font-bold ${cfg.matterBadgeClass}`;
+
+      const energyEl = document.getElementById('info-energy');
+      energyEl.textContent = cfg.energyText;
+      energyEl.className = `mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs sm:text-sm font-bold ${cfg.energyBadgeClass}`;
+
+      document.getElementById('info-surroundings').textContent = cfg.surroundings;
+      document.getElementById('info-explanation').textContent = cfg.explanation;
+
+      // Jika masuk ke mode termos, kembalikan suhu ke 80°C agar terlihat konstan
+      if (mode === 'isolated') {
+        temperature = 80.0;
+        document.getElementById('text-temp-badge').textContent = '80.0°C';
+      }
+    }
+
+    function resetTemperature() {
+      temperature = 80.0;
+      document.getElementById('text-temp-badge').textContent = '80.0°C';
+      initParticles();
+    }
+
+    // ==========================================
+    // 6. MINI KUIS INTERAKTIF (3 PERTANYAAN)
+    // ==========================================
+    const quizData = [
+      {
+        question: "1. Seorang murid mereaksikan pita magnesium (Mg) dengan larutan HCl dalam gelas kimia terbuka sehingga terbentuk gelembung gas H₂ dan gelas terasa hangat. Bagian yang termasuk SISTEM adalah...",
+        options: [
+          "Gelas kimia dan udara di sekitar meja laboratorium",
+          "Larutan HCl, pita magnesium (Mg), dan gas H₂ yang terbentuk",
+          "Meja laboratorium dan termometer pengukur suhu",
+          "Seluruh ruangan laboratorium beserta isinya"
+        ],
+        correctIndex: 1,
+        explanation: "Tepat! Sistem adalah bagian yang menjadi pusat perhatian dalam reaksi kimia, yaitu zat-zat yang bereaksi dan hasil reaksinya (larutan HCl, pita Mg, dan gas H₂)."
+      },
+      {
+        question: "2. Berdasarkan simulasi mode 'Tutup Cangkir', mengapa air panas di dalam cangkir tertutup dikategorikan sebagai SISTEM TERTUTUP?",
+        options: [
+          "Karena uap air bebas keluar dan kalor tertahan di dalam cangkir",
+          "Karena tidak ada pertukaran materi maupun energi sama sekali",
+          "Karena uap air (materi) tidak dapat keluar, tetapi kalor (energi) tetap berpindah ke lingkungan",
+          "Karena suhu air selalu konstan tidak dipengaruhi udara sekitar"
+        ],
+        correctIndex: 2,
+        explanation: "Benar! Pada sistem tertutup, tutup wadah menahan perpindahan materi (uap air), namun energi kalor tetap dapat menembus dinding cangkir menuju lingkungan."
+      },
+      {
+        question: "3. Ketika air panas disimpan di dalam termos yang tertutup rapat, suhu air hampir tidak berubah dalam waktu lama. Hal ini menunjukkan bahwa termos mendekati sifat...",
+        options: [
+          "Sistem terbuka, karena dapat memindahkan kalor dengan cepat",
+          "Sistem tertutup, karena hanya menukarkan uap air dengan lingkungan",
+          "Sistem terisolasi, karena menghambat pertukaran materi maupun energi",
+          "Lingkungan aktif, karena menyerap seluruh kalor dari udara luar"
+        ],
+        correctIndex: 2,
+        explanation: "Hebat! Termos dirancang untuk mencegah keluar-masuknya zat (materi) sekaligus menghambat perpindahan kalor (energi), sehingga termasuk sistem terisolasi."
+      }
+    ];
+
+    let userAnswers = [null, null, null];
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = '';
+
+      quizData.forEach((item, qIdx) => {
+        const card = document.createElement('div');
+        card.className = 'p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-3';
+
+        const qTitle = document.createElement('p');
+        qTitle.className = 'font-bold text-sm sm:text-base text-navy-900 leading-snug';
+        qTitle.textContent = item.question;
+        card.appendChild(qTitle);
+
+        const optionsGrid = document.createElement('div');
+        optionsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+
+        item.options.forEach((optText, oIdx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'text-left p-3 rounded-xl border text-xs sm:text-sm font-medium transition-all flex items-start gap-2.5 bg-white border-slate-200 text-slate-700 hover:border-navy-700 hover:bg-slate-100';
+
+          const letter = String.fromCharCode(65 + oIdx);
+          btn.innerHTML = `<span class="w-6 h-6 rounded-lg bg-slate-100 text-navy-900 font-bold flex items-center justify-center shrink-0 text-xs border border-slate-300">${letter}</span><span>${optText}</span>`;
+
+          // Pewarnaan jika sudah dijawab
+          if (userAnswers[qIdx] !== null) {
+            if (oIdx === item.correctIndex) {
+              btn.className = 'text-left p-3 rounded-xl border-2 text-xs sm:text-sm font-semibold flex items-start gap-2.5 bg-emerald-50 border-emerald-500 text-emerald-900';
+            } else if (oIdx === userAnswers[qIdx] && oIdx !== item.correctIndex) {
+              btn.className = 'text-left p-3 rounded-xl border-2 text-xs sm:text-sm font-semibold flex items-start gap-2.5 bg-rose-50 border-rose-500 text-rose-900';
+            }
+          }
+
+          btn.onclick = () => handleAnswer(qIdx, oIdx);
+          optionsGrid.appendChild(btn);
+        });
+
+        card.appendChild(optionsGrid);
+
+        // Kotak Umpan Balik Langsung
+        if (userAnswers[qIdx] !== null) {
+          const isCorrect = userAnswers[qIdx] === item.correctIndex;
+          const fb = document.createElement('div');
+          fb.className = `p-3 rounded-xl text-xs sm:text-sm leading-relaxed border ${
+            isCorrect
+              ? 'bg-emerald-100/80 border-emerald-300 text-emerald-900'
+              : 'bg-rose-100/80 border-rose-300 text-rose-900'
+          }`;
+          fb.innerHTML = `<strong>${isCorrect ? '✓ Jawaban Benar!' : '✕ Kurang Tepat.'}</strong> ${item.explanation}`;
+          card.appendChild(fb);
+        }
+
+        container.appendChild(card);
+      });
+
+      // Update Skor
+      const correctCount = userAnswers.reduce((acc, ans, idx) => acc + (ans === quizData[idx].correctIndex ? 1 : 0), 0);
+      document.getElementById('quiz-score-text').textContent = `${correctCount} / ${quizData.length} Benar`;
+    }
+
+    function handleAnswer(qIdx, oIdx) {
+      userAnswers[qIdx] = oIdx;
+      renderQuiz();
+    }
+
+    // ==========================================
+    // 7. START APLIKASI SAAT WINDOW ONLOAD
+    // ==========================================
+    window.onload = function () {
+      resizeCanvas();
+      initParticles();
+      renderQuiz();
+      animateLoop();
+    };
+  </script>
+</body>
+</html>
